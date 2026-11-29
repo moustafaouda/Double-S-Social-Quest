@@ -216,3 +216,46 @@ input.name{text-align:center}
 @keyframes egl{from{opacity:0}to{opacity:1}}
 .grpanim .gv{animation:egl .8s both}
 .srctag{display:inline-block;margin:6px 8px 0;background:#fff7ed;color:#9a3412;border:2px solid #fdba74;font-weight:800;border-radius:14px;padding:2px 12px;font-size:18px}
+
+/* learn v2 */
+.lh{text-align:center;margin:0 0 8px;color:#5b21b6}
+.bul{list-style:none;padding:0;margin:14px auto 0;max-width:980px;counter-reset:b}
+.bul li{counter-increment:b;position:relative;font-size:24px;font-weight:700;line-height:1.7;padding:8px 54px 8px 14px;margin:8px 0;border-radius:16px;background:#f5f3ff;border:3px solid #ede9fe;opacity:.35;transition:all .25s;cursor:default}
+.bul li::before{content:counter(b,arabic-indic);position:absolute;right:10px;top:8px;width:34px;height:34px;border-radius:50%;background:#8b5cf6;color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center}
+.bul li.seen{opacity:1;cursor:pointer}
+.bul li.cur{opacity:1;background:#fef9c3;border-color:#facc15;transform:scale(1.02);box-shadow:0 4px 14px rgba(250,204,21,.35)}
+.artbox.still *{animation-play-state:paused!important}
+.artbox .spotring{animation:spotP 1.2s ease-in-out infinite!important;animation-play-state:running!important}
+@keyframes spotP{0%,100%{stroke-opacity:1}50%{stroke-opacity:.35}}
+.dimsv{filter:brightness(.55) saturate(.6);transition:filter .3s}
+.mm{display:flex;flex-direction:column;align-items:center;gap:0;margin-top:6px}
+.mmc{background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;font-size:28px;font-weight:800;padding:12px 28px;border-radius:22px;box-shadow:0 6px 16px rgba(79,70,229,.35);position:relative}
+.mmc::after{content:'';position:absolute;left:50%;bottom:-22px;width:4px;height:22px;background:#c4b5fd}
+.mmb{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:22px;padding-top:18px;border-top:4px solid #c4b5fd;width:100%}
+.mmbr{flex:1 1 220px;max-width:300px;border:3px solid var(--c);border-radius:18px;padding:8px;background:#fff;position:relative}
+.mmbr::before{content:'';position:absolute;left:50%;top:-21px;width:4px;height:18px;background:#c4b5fd}
+.mmh{display:block;width:100%;background:var(--c);color:#fff;font-weight:800;font-size:20px;border:0;border-radius:12px;padding:8px;cursor:pointer;font-family:inherit}
+.mml{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.mmleaf{background:#f8fafc;border:2px solid var(--c);border-radius:12px;padding:6px 8px;font-size:18px;font-weight:700;cursor:pointer;font-family:inherit;color:#1e293b;text-align:right}
+.mmleaf.on{background:#fef9c3;border-color:#facc15}
+.mmleaf.seen::after{content:' ✓';color:#16a34a}
+
+.lgrid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+.lart svg{max-height:62vh}
+@media(min-width:1000px){.lgrid{grid-template-columns:2fr 3fr}.lgrid .bul{margin-top:0}.bul li{font-size:21px}}
+
+.artbox{position:relative}
+.zoomc{position:absolute;z-index:5;border-radius:18px;overflow:hidden;border:5px solid #fff;box-shadow:0 14px 40px rgba(15,23,42,.45),0 0 0 4px #facc15;background:#fff;transition:left .55s cubic-bezier(.2,.8,.2,1),top .55s cubic-bezier(.2,.8,.2,1),width .55s cubic-bezier(.2,.8,.2,1),height .55s cubic-bezier(.2,.8,.2,1),opacity .45s;pointer-events:none}
+.zoomc svg{width:100%!important;height:100%!important;display:block;max-height:none!important}
+.mmpop{position:fixed;inset:0;background:#0f172a88;z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
+.mmart svg{max-height:56vh}
+
+/* written answers */
+.wrinfo{font-weight:700;color:#475569;margin:10px 0 4px}
+.wrow{display:flex;align-items:center;gap:8px;margin:8px 0;padding:6px;border:3px solid #e2e8f0;border-radius:16px;background:#fff;transition:all .2s}
+.wrow .wrn{width:34px;height:34px;border-radius:50%;background:#8b5cf6;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.wrin{flex:1;font-size:22px;font-family:inherit;border:0;outline:0;padding:8px;background:transparent;min-width:0}
+.wrow.ok{border-color:#22c55e;background:#dcfce7}.wrow.ok .wrn{background:#16a34a}
+.wrow.bad{border-color:#ef4444;background:#fef2f2}
+.wrmic.rec{background:#fecaca!important;animation:pulse 1s infinite}
+.wrmodel{margin:6px 22px 0;padding:0;font-size:20px;line-height:1.7}
