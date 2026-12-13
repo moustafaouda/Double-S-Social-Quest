@@ -1,7 +1,7 @@
 /* ---------- Atlas: maps, AI pictures, tap spots, sort and match pictures ---------- */
 /* scenes that are not 640x360 use the map size */
 const AMAP=[EGM.W,EGM.H];
-const HOTWH={govGroupsA:AMAP,capMap:AMAP,nbAswan:AMAP,roseMap:AMAP,nbAssiut:AMAP,nbBorder:AMAP,nbCairo:[160,120],reliefPlaces:AMAP,landMapA:AMAP,cityMapA:AMAP,blankHow:AMAP,blankKeys:AMAP};
+const HOTWH={govGroupsA:AMAP,capMap:AMAP,nbAswan:AMAP,roseMap:AMAP,nbAssiut:AMAP,nbBorder:AMAP,nbCairo:[160,120],reliefPlaces:[796,545,-190,0],landMapA:AMAP,cityMapA:AMAP,blankHow:AMAP,blankKeys:AMAP};
 const aXY=(lo,la)=>XY(lo,la);
 const aP=(lo,la,t)=>{const [x,y]=XY(lo,la);return [x,y,t]};
 const aC=k=>EGM.gov[k].c;
@@ -43,6 +43,43 @@ const LOC={
 const FRX=232,FRY=4,FRW=404,FRH=352,FRVB=[-30,-10,666,575];
 const frXY=(mx,my)=>{const k=Math.min(FRW/FRVB[2],FRH/FRVB[3]);const ox=FRX+(FRW-FRVB[2]*k)/2,oy=FRY+(FRH-FRVB[3]*k)/2;return [ox+(mx-FRVB[0])*k,oy+(my-FRVB[1])*k]};
 const FRG=['MT','WAD','BA','SIN','JS'];
+/* ===== crisp layered relief map (atlas only); legend sits outside the map on the left ===== */
+const RLC=[['#d9480f','٢٠٠٠ مِتْرٍ فَأَكْثَرُ'],['#f08c3a','١٠٠٠ مِتْرٍ'],['#ecd38a','٢٠٠ مِتْرٍ'],['#9fd27f','مُسْتَوَى سَطْحِ الْبَحْرِ'],['#2f8a3c','تَحْتَ مُسْتَوَى الْبَحْرِ']];
+const rSmooth=pts=>{const P=pts.map(([lo,la])=>XY(lo,la)),n=P.length;let d=`M${P[0][0]} ${P[0][1]}`;for(let i=0;i<n;i++){const p0=P[(i-1+n)%n],p1=P[i],p2=P[(i+1)%n],p3=P[(i+2)%n];const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];d+=` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0]} ${p2[1]}`}return d+'Z'};
+const RLAY={
+ l1000:[
+  [[32.35,29.3],[32.75,29.0],[33.6,27.9],[34.05,27.0],[34.65,25.9],[35.25,24.7],[35.8,23.6],[36.3,22.6],[36.6,22.05],[36.2,21.95],[35.6,22.4],[35.0,23.6],[34.35,24.9],[33.75,26.0],[33.2,27.1],[32.7,28.2],[32.15,28.9]],
+  [[33.1,29.0],[33.6,29.35],[34.3,29.2],[34.6,28.6],[34.3,28.0],[33.9,27.75],[33.45,28.1],[33.15,28.5]],
+  [[25.35,23.9],[25.95,24.1],[26.5,23.75],[26.6,23.1],[26.15,22.75],[25.6,22.85],[25.3,23.3]],
+  [[24.85,22.35],[25.25,22.3],[25.35,22.05],[24.9,21.98]],
+  [[35.85,22.5],[36.25,22.55],[36.6,22.2],[36.3,21.98],[35.9,22.05]]],
+ l2000:[
+  [[33.7,28.75],[34.05,28.8],[34.25,28.5],[34.0,28.3],[33.75,28.4]],
+  [[33.6,27.1],[33.85,27.05],[33.9,26.85],[33.65,26.8]],
+  [[25.0,22.25],[25.2,22.2],[25.15,22.02],[24.95,22.05]]],
+ l0:[
+  [[29.6,31.2],[30.3,31.55],[31.1,31.65],[31.9,31.55],[32.4,31.3],[32.45,30.6],[32.4,29.95],[31.6,30.0],[31.25,29.95],[30.8,30.35],[30.1,30.7]],
+  [[24.9,31.75],[26.5,31.62],[28.0,31.15],[29.5,31.05],[29.6,30.85],[28.0,30.95],[26.5,31.35],[25.0,31.45]],
+  [[32.45,31.2],[33.4,31.25],[34.2,31.35],[34.25,31.1],[33.3,31.0],[32.5,30.9]],
+  [[30.4,29.6],[31.05,29.65],[31.1,29.15],[30.75,28.9],[30.35,29.2]]],
+ low:[
+  [[26.4,29.75],[27.2,30.15],[28.3,30.05],[29.0,29.75],[28.7,29.4],[27.6,29.3],[26.7,29.4]],
+  [[30.45,29.55],[30.85,29.55],[30.95,29.35],[30.65,29.2],[30.4,29.3]],
+  [[25.3,29.3],[25.8,29.35],[25.95,29.15],[25.4,29.1]],
+  [[30.15,30.48],[30.45,30.5],[30.5,30.32],[30.2,30.3]]]};
+const RHAT=[[33.95,28.56],[33.25,28.1],[33.85,27.2],[34.4,26.1],[35.0,24.9],[35.6,23.8],[36.2,22.7],[36.55,22.25],[34.25,28.95],[26.0,23.45],[25.1,22.15]];
+function atlasRelief(o={}){const lay=(k,c,s)=>RLAY[k].map(p=>`<path d="${rSmooth(p)}" fill="${c}" stroke="${s}" stroke-width="1.6" stroke-linejoin="round"/>`).join('');
+ const hat=RHAT.map(([lo,la])=>{const [x,y]=XY(lo,la);return `<path d="M${x-7} ${y+4} L${x} ${y-7} L${x+7} ${y+4}" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linejoin="round" opacity=".75"/>`}).join('');
+ const nb=Object.entries(EGM.nb).map(([k,n])=>`<path d="${n.d}" fill="${k==='SAU'||k==='JOR'||k==='PAL'?'#efe6d2':'#f3ead8'}" stroke="#c8b78f" stroke-width="1.2"/>`).join('');
+ const sea=`<rect x="-200" y="-20" width="${EGM.W+220}" height="${EGM.H+40}" fill="#a5d8f3"/><path d="M-160 20 q20 -6 40 0 t40 0 t40 0 M380 330 q14 -5 28 0 t28 0 M480 420 q14 -5 28 0 t28 0" fill="none" stroke="#7cc3ea" stroke-width="2" opacity=".7"/>`;
+ const water=`<path d="${EGM.nile}" fill="none" stroke="#9fd27f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#rEgc)"/><path d="${EGM.nile}" fill="none" stroke="#1d72c9" stroke-width="2.6"/><path d="${EGM.canal}" fill="none" stroke="#1d72c9" stroke-width="1.8"/><path d="${EGM.nasser}" fill="#4fa3e3"/><path d="${EGM.bitter}" fill="#4fa3e3"/>${Object.values(EGM.small).map(([x,y,rx,ry,r])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${x} ${y})" fill="#4fa3e3"/>`).join('')}`;
+ const seasT=o.seaNames===false?'':`${aTxt(210,24,'الْبَحْرُ الْمُتَوَسِّطُ',17,'#1e40af')}<text x="0" y="0" transform="translate(545,330) rotate(62)" font-size="16" font-weight="800" text-anchor="middle" fill="#1e40af" stroke="#fff" stroke-width="3.5" paint-order="stroke" style="${AF}" pointer-events="none">الْبَحْرُ الْأَحْمَرُ</text>`;
+ const map=`<defs><clipPath id="rEgc"><path d="${EGM.out}"/></clipPath><linearGradient id="rShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient></defs>${sea}${nb}
+  <g clip-path="url(#rEgc)"><rect width="${EGM.W}" height="${EGM.H}" fill="${RLC[2][0]}"/>${lay('l0',RLC[3][0],'#7cbf5c')}${lay('low',RLC[4][0],'#1f6b2b')}${lay('l1000',RLC[1][0],'#c2611c')}${lay('l2000',RLC[0][0],'#9a3412')}${water}${hat}<rect width="${EGM.W}" height="${EGM.H}" fill="url(#rShade)"/></g>
+  <path d="${EGM.out}" fill="none" stroke="#c2185b" stroke-width="1.8" stroke-dasharray="6 3"/>${seasT}`;
+ const leg=o.legend===false?'':`<g transform="translate(-186,150)" pointer-events="none"><rect width="180" height="${RLC.length*44+46}" rx="14" fill="#fff" stroke="#94a3b8" stroke-width="2"/>${aTxt(90,28,'دَلِيلُ الْخَرِيطَةِ',16,'#0f172a')}${RLC.map(([c,t],i)=>`<rect x="140" y="${44+i*44}" width="30" height="30" rx="6" fill="${c}" stroke="#0004"/><text x="133" y="${64+i*44}" font-size="13" font-weight="800" text-anchor="end" fill="#1e293b" style="${AF}">${t}</text>`).join('')}</g>`;
+ const vb=o.vb||(o.legend===false?`0 0 ${EGM.W} ${EGM.H}`:`-190 0 ${EGM.W+190} ${EGM.H}`);
+ return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;border-radius:16px;direction:ltr;background:#a5d8f3">${map}${leg}${o.extra||''}</svg>`}
 /* ===== tap spots: [x, y, spoken line] ===== */
 const HOT={
  govGroupsA:[[...aC('C'),'الْقَاهِرَةُ: عَاصِمَةُ مِصْرَ، مِنَ الْوَجْهِ الْبَحْرِيِّ.'],[...aC('AST'),'أَسْيُوطُ: مِنْ مُحَافَظَاتِ الْوَجْهِ الْقِبْلِيِّ.'],[...aC('WAD'),'الْوَادِي الْجَدِيدُ: مِنْ مُحَافَظَاتِ الْحُدُودِ الصَّحْرَاوِيَّةِ.'],[...aC('JS'),'جَنُوبُ سَيْنَاءَ: مِنْ مُحَافَظَاتِ الْحُدُودِ الصَّحْرَاوِيَّةِ.']],
@@ -53,7 +90,7 @@ const HOT={
  nbAswan:[[...aC('ASN'),'أَسْوَانُ.'],[...aC('LX'),'الْأَقْصُرُ: شَمَالَ أَسْوَانَ.'],[450,420,'مُحَافَظَةُ الْبَحْرِ الْأَحْمَرِ: شَرْقَ أَسْوَانَ.'],[...aC('WAD'),'الْوَادِي الْجَدِيدُ: غَرْبَ أَسْوَانَ.'],[330,525,'السُّودَانُ: جَنُوبَ أَسْوَانَ.']],
  nbAssiut:[[...aC('AST'),'أَسْيُوطُ.'],[...aC('MN'),'الْمِنْيَا: شَمَالَ أَسْيُوطَ.'],[...aC('SHG'),'سُوهَاجُ: جَنُوبَ أَسْيُوطَ.'],[...aC('BA'),'مُحَافَظَةُ الْبَحْرِ الْأَحْمَرِ: شَرْقَ أَسْيُوطَ.'],[...aC('WAD'),'الْوَادِي الْجَدِيدُ: غَرْبَ أَسْيُوطَ.']],
  nbBorder:[[...aC('MT'),'مَطْرُوحُ تُجَاوِرُ لِيبْيَا.'],[...aC('WAD'),'الْوَادِي الْجَدِيدُ تُجَاوِرُ لِيبْيَا وَالسُّودَانَ.'],[...aC('SIN'),'شَمَالُ سَيْنَاءَ تُجَاوِرُ فِلَسْطِينَ.'],[480,480,'مُحَافَظَةُ الْبَحْرِ الْأَحْمَرِ تُجَاوِرُ السُّودَانَ.'],[...aC('ASN'),'أَسْوَانُ تُجَاوِرُ السُّودَانَ.']],
- reliefPlaces:[aP(33.97,28.56,'جَبَلُ سَانْتْ كَاتْرِينَ: أَعْلَى قِمَّةٍ فِي مِصْرَ.'),aP(33.3,27.0,'جِبَالُ الْبَحْرِ الْأَحْمَرِ: فِي الصَّحْرَاءِ الشَّرْقِيَّةِ.'),aP(36.35,22.2,'جَبَلُ عَلْبَةَ: فِي أَقْصَى جَنُوبِ شَرْقِ مِصْرَ.'),aP(25.8,23.4,'هَضَبَةُ الْجِلْفِ الْكَبِيرِ: فِي جَنُوبِ غَرْبِ مِصْرَ.'),aP(30.7,29.35,'مُنْخَفَضُ الْفَيُّومِ: أَرْضٌ مُنْخَفِضَةٌ عَمَّا حَوْلَهَا.')],
+ reliefPlaces:[aP(33.97,28.56,'جَبَلُ سَانْتْ كَاتْرِينَ: أَعْلَى قِمَّةٍ فِي مِصْرَ.'),aP(33.6,26.9,'جِبَالُ الْبَحْرِ الْأَحْمَرِ: فِي الصَّحْرَاءِ الشَّرْقِيَّةِ.'),aP(36.35,22.2,'جَبَلُ عَلْبَةَ: فِي أَقْصَى جَنُوبِ شَرْقِ مِصْرَ.'),aP(25.8,23.4,'هَضَبَةُ الْجِلْفِ الْكَبِيرِ: فِي جَنُوبِ غَرْبِ مِصْرَ.'),aP(30.7,29.35,'مُنْخَفَضُ الْفَيُّومِ: أَرْضٌ مُنْخَفِضَةٌ عَمَّا حَوْلَهَا.')],
  fayoumA:[[375,138,'بُحَيْرَةٌ فِي قَاعِ الْمُنْخَفَضِ.'],[281,75,'هِضَابٌ مُرْتَفِعَةٌ تُحِيطُ بِالْمُنْخَفَضِ.'],[219,230,'حُقُولٌ خَضْرَاءُ وَقُرًى فِي أَرْضِ الْمُنْخَفَضِ.']],
  gilfA:[[333,62,'سَطْحُ الْهَضَبَةِ مُسْتَوٍ أَوْ شِبْهُ مُسْتَوٍ.'],[375,270,'كُثْبَانٌ رَمْلِيَّةٌ فِي الصَّحْرَاءِ الْغَرْبِيَّةِ.'],[125,262,'رِحْلَةٌ إِلَى جَنُوبِ غَرْبِ مِصْرَ.']],
  elbaA:[[250,70,'جَبَلُ عَلْبَةَ: قِمَمٌ تُغَطِّيهَا النَّبَاتَاتُ.'],[567,190,'سَاحِلُ الْبَحْرِ الْأَحْمَرِ قَرِيبٌ مِنَ الْجَبَلِ.'],[92,175,'الْوَعْلُ: مِنْ حَيَوَانَاتِ الْجَبَلِ.'],[517,292,'غِزْلَانٌ بَرِّيَّةٌ.']],
@@ -67,7 +104,7 @@ const HOT={
  redCityA:[[150,60,'جِبَالُ الْبَحْرِ الْأَحْمَرِ قَرِيبَةٌ مِنَ السَّاحِلِ.'],[215,240,'شَاطِئٌ يَجْذِبُ الْمُصْطَافِينَ.'],[395,170,'مَرَاكِبُ سِيَاحِيَّةٌ فِي الْمِينَاءِ.']],
  desertCityA:[[325,305,'بِئْرٌ لِلْمِيَاهِ الْجَوْفِيَّةِ.'],[500,250,'نَخِيلُ الْوَاحَةِ.'],[188,90,'كُثْبَانٌ رَمْلِيَّةٌ حَوْلَ الْمَدِينَةِ.'],[545,185,'طَرِيقٌ يَرْبِطُ الْمَدِينَةَ بِغَيْرِهَا.']],
  blankHow:[[190,28,'رَقْمُ وَاحِدٍ: الْبَحْرُ الْمُتَوَسِّطُ.'],[520,330,'رَقْمُ اثْنَيْنِ: الْبَحْرُ الْأَحْمَرُ.'],[395,232,'رَقْمُ ثَلَاثَةٍ: نَهْرُ النِّيلِ.'],[204,371,'رَقْمُ أَرْبَعَةٍ: الْوَادِي الْجَدِيدُ.']]};
-function art(k,o={}){const f=ART[k];if(!f)return '';const h=o.nohot?null:HOT[k];const [W,H]=HOTWH[k]||[640,360];return `<div class="artbox" data-k="${k}">${f()}${h?h.map((p,i)=>`<button class="hot" data-i="${i}" style="left:${p[0]/W*100}%;top:${p[1]/H*100}%" aria-label="${noTash(p[2])}"><span>✨</span></button>`).join(''):''}</div>`}
+function art(k,o={}){const f=ART[k];if(!f)return '';const h=o.nohot?null:HOT[k];const [W,H,X0=0,Y0=0]=HOTWH[k]||[640,360];return `<div class="artbox" data-k="${k}">${f()}${h?h.map((p,i)=>`<button class="hot" data-i="${i}" style="left:${(p[0]-X0)/W*100}%;top:${(p[1]-Y0)/H*100}%" aria-label="${noTash(p[2])}"><span>✨</span></button>`).join(''):''}</div>`}
 /* tapping a spot: its line is shown and spoken */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hot');if(!b)return;const box=b.closest('.artbox'),k=box.dataset.k,p=HOT[k][+b.dataset.i];box.querySelectorAll('.hotlbl').forEach(x=>x.remove());const l=document.createElement('div');l.className='hotlbl pop';l.style.left=b.style.left;l.style.top=b.style.top;l.textContent=p[2];box.appendChild(l);b.classList.add('seen');SFX.click();speak(p[2]);const n=box.querySelectorAll('.hot').length,s=box.querySelectorAll('.hot.seen').length;const c=document.getElementById('hotc');if(c)c.textContent=`🔍 ${ad(s)} / ${ad(n)}`});
 /* border governorates: a drawn desert (left) and the map (right) */
@@ -98,23 +135,23 @@ var imgScene=(f,extra='')=>kSvg(`<image href="img/${f}" x="0" y="0" width="640" 
 /* ===== lesson pictures ===== */
 const GLEG=[[GROUP_C.b,'الْوَجْهُ الْبَحْرِيُّ'],[GROUP_C.q,'الْوَجْهُ الْقِبْلِيُّ'],[GROUP_C.h,'الْحُدُودُ الصَّحْرَاوِيَّةُ']];
 Object.assign(ART,{
- govGroupsA:()=>egyMap({groups:true,labels:'big',extra:aLegend(14,440,GLEG)}),
+ govGroupsA:()=>egyMap({groups:true,labels:'big',lpos:{C:[352,101],SUZ:[410,125],GZ:[230,170],FYM:[215,135,1],BNS:[355,165,1],MN:[262,208],SIN:[455,88],JS:[470,165],KN:[420,300,1],LX:[335,338,1],BA:[480,250],AST:[285,250,1],SHG:[300,290,1]},extra:aLegend(14,440,GLEG)}),
  deltaA:()=>imgScene('delta.webp',`${lbl(560,345,'الدِّلْتَا',undefined,undefined,13)}${LOC.deltaA()}`),
  upperA:()=>imgScene('upper.webp',`${lbl(90,345,'وَادِي النِّيلِ',undefined,undefined,13)}${LOC.upperA()}`),
  frontierA:()=>frontierCard(),
  capMap:()=>egyMap({fill:k=>k==='C'?'#f43f5e':k==='WAD'?'#fbbf24':k==='DT'?'#22c55e':'#f4e7c8',labels:['WAD'],extra:`${aDot(...EGM.city['القاهرة'],'#b91c1c',8)}${aTxt(395,100,'الْقَاهِرَةُ',16)}${aTxt(375,22,'دِمْيَاطُ',16)}<path d="M352 26 L344 38" stroke="#111" stroke-width="2"/>`}),
- nbAswan:()=>egyMap({fill:k=>k==='ASN'?'#a855f7':['LX','BA','WAD'].includes(k)?'#e9d5ff':'#f4e7c8',labels:['ASN','LX','BA','WAD']}),
+ nbAswan:()=>egyMap({fill:k=>k==='ASN'?'#a855f7':['LX','BA','WAD'].includes(k)?'#e9d5ff':'#f4e7c8',labels:['ASN','LX','BA','WAD'],lpos:{LX:[340,325,1],BA:[480,395],ASN:[440,470,1]}}),
  roseMap:()=>egyMap({groups:true,extra:`${aRose(522,462,1)}${aTxt(300,48,'⬆ الشَّمَالُ',17,'#b91c1c')}${aTxt(300,505,'الْجَنُوبُ ⬇',17,'#334155')}`}),
- nbAssiut:()=>egyMap({fill:k=>k==='AST'?'#a855f7':['MN','SHG','BA','WAD'].includes(k)?'#e9d5ff':'#f4e7c8',labels:['AST','MN','SHG','BA','WAD']}),
+ nbAssiut:()=>egyMap({fill:k=>k==='AST'?'#a855f7':['MN','SHG','BA','WAD'].includes(k)?'#e9d5ff':'#f4e7c8',labels:['AST','MN','SHG','BA','WAD'],lpos:{AST:[262,252,1],SHG:[400,262,1],BA:[480,330],MN:[262,205]}}),
  nbBorder:()=>egyMap({fill:k=>['MT','WAD','ASN','BA','SIN'].includes(k)?'#fde68a':'#f4e7c8',labels:['MT','WAD','ASN','BA','SIN']}),
- nbCairo:()=>egyMap({vb:'250 45 160 120',fill:k=>k==='C'?'#f43f5e':['GZ','KB'].includes(k)?'#fecdd3':'#f4e7c8',labels:[],extra:`${aTxt(352,116,'الْقَاهِرَةُ',8)}${aTxt(300,128,'الْجِيزَةُ',8)}${aTxt(323,92,'الْقَلْيُوبِيَّةُ',7)}`}),
- reliefPlaces:()=>reliefSvg({legend:true,extra:HOT.reliefPlaces.map(([x,y])=>aDot(x,y,'#7c3aed',8)).join('')}),
+ nbCairo:()=>egyMap({vb:'250 45 160 120',fill:k=>k==='C'?'#f43f5e':['GZ','KB'].includes(k)?'#fecdd3':'#f4e7c8',labels:[],extra:`${aTxt(342,114,'الْقَاهِرَةُ',8)}${aTxt(298,128,'الْجِيزَةُ',8)}${aTxt(320,96,'الْقَلْيُوبِيَّةُ',6.5)}`}),
+ reliefPlaces:()=>atlasRelief({extra:RPILL.map(([lo,la,t,px,py])=>{const [x,y]=XY(lo,la);return `<line x1="${x}" y1="${y}" x2="${px}" y2="${py}" stroke="#4c1d95" stroke-width="2"/>${aDot(x,y,'#7c3aed',8)}${kPill(px,py,t,'#4c1d95','#ffffffee',14)}`}).join('')}),
  fayoumA:()=>imgScene('fayoum.webp',`${lbl(110,345,'مُنْخَفَضُ الْفَيُّومِ',undefined,undefined,13)}${LOC.fayoumA()}`),
  gilfA:()=>imgScene('gilf.webp',`${lbl(120,345,'هَضَبَةُ الْجِلْفِ الْكَبِيرِ',undefined,undefined,13)}${LOC.gilfA()}`),
  elbaA:()=>imgScene('elba.webp',`${lbl(530,345,'جَبَلُ عَلْبَةَ',undefined,undefined,13)}${LOC.elbaA()}`),
  redMtsA:()=>imgScene('redMts.webp',`${lbl(520,345,'جِبَالُ الْبَحْرِ الْأَحْمَرِ',undefined,undefined,13)}${LOC.redMtsA()}`),
  catherineA:()=>imgScene('catherine.webp',`${lbl(110,345,'جَبَلُ سَانْتْ كَاتْرِينَ',undefined,undefined,13)}`),
- landMapA:()=>egyMap({fill:k=>['GZ','LX','JS','ALX','C'].includes(k)?'#ddd6fe':'#f4e7c8',labels:['LX','JS'],extra:LANDS.map(L=>{const [x,y]=aXY(L[1],L[2]);return `<line x1="${x}" y1="${y}" x2="${L[4]}" y2="${L[5]}" stroke="#7c3aed" stroke-width="2.5"/>${aDot(x,y,'#7c3aed',6)}<g transform="translate(${L[4]},${L[5]})"><circle r="34" fill="#fff" stroke="#7c3aed" stroke-width="3"/><g transform="translate(0,-2)">${L[3]()}</g></g>`}).join('')}),
+ landMapA:()=>egyMap({fill:k=>['GZ','LX','JS','ALX','C'].includes(k)?'#ddd6fe':'#f4e7c8',labels:[],extra:LANDS.map(L=>{const [x,y]=aXY(L[1],L[2]);return `<line x1="${x}" y1="${y}" x2="${L[4]}" y2="${L[5]}" stroke="#7c3aed" stroke-width="3"/>${aDot(x,y,'#7c3aed',7)}<g transform="translate(${L[4]},${L[5]})"><rect x="-60" y="-52" width="120" height="96" rx="16" fill="#fff" stroke="#7c3aed" stroke-width="3"/><rect x="-54" y="-46" width="108" height="66" rx="10" fill="#ede9fe"/><g transform="translate(0,-2)">${L[3]()}</g>${kPill(0,34,L[6],'#4c1d95','#fff',L[6].length>30?10:12)}</g>`}).join('')}),
  romanA:()=>imgScene('roman.webp',`${lbl(530,345,'الْمَسْرَحُ الرُّومَانِيُّ',undefined,undefined,13)}`),
  cityMapA:()=>egyMap({fill:()=>'#f4e7c8',extra:CITYT.map(([k,t,n])=>{const [x,y]=ACITY[k];return `${aDot(x,y,CTC[t],8)}${aTxt(x+(CTX[k]||0),y-12,n,14)}`}).join('')+aLegend(14,430,CTN.map((n,i)=>[CTC[i],n]))}),
  nileCityA:()=>imgScene('nileCity.webp',`${LOC.nileCityA()}`),
@@ -124,7 +161,9 @@ Object.assign(ART,{
  blankHow:()=>egyMap({seas:false,extra:exDefs+exMark('١',190,28)+exMark('٢',520,330)+exMark('٣',395,232,325,247)+exMark('٤',204,371)}),
  blankKeys:()=>egyMap({groups:true,extra:`${kPill(455,26,'خَرِيطَةُ مُحَافَظَاتِ مِصْرَ','#fff','#0f766e',18)}${aLegend(14,440,GLEG)}${aRose(550,480,.8)}`})});
 /* landmarks: [key, lon, lat, drawing, callout x, callout y] (first item on the right) */
-const LANDS=[['zoser',31.22,29.87,()=>stepPyr(0,22,.2),200,175],['karnak',32.66,25.72,()=>karnak(0,18,.15),470,290],['cath',33.97,28.56,()=>monastery(0,20,.19),520,190],['roman',29.9,31.19,()=>theater(0,12,.15),190,90],['azhar',31.26,30.05,()=>azhar(0,18,.15),470,70]];
+/* relief places: [lon, lat, name, pill x, pill y] */
+const RPILL=[[33.97,28.56,'سَانْتْ كَاتْرِينَ',530,150],[33.3,27.0,'جِبَالُ الْبَحْرِ الْأَحْمَرِ',520,262],[36.35,22.2,'جَبَلُ عَلْبَةَ',470,530],[25.8,23.4,'هَضَبَةُ الْجِلْفِ الْكَبِيرِ',150,385],[30.7,29.35,'مُنْخَفَضُ الْفَيُّومِ',205,195]];
+const LANDS=[['zoser',31.22,29.87,()=>stepPyr(0,24,.36),175,215,'هَرَمُ زُوسَرَ'],['karnak',32.66,25.72,()=>karnak(0,22,.27),245,350,'مَعَابِدُ الْكَرْنَكِ'],['cath',33.97,28.56,()=>monastery(0,22,.33),540,215,'دَيْرُ سَانْتْ كَاتْرِينَ'],['roman',29.9,31.19,()=>theater(0,14,.27),150,90,'الْمَسْرَحُ الرُّومَانِيُّ'],['azhar',31.26,30.05,()=>azhar(0,20,.22)+cTower(48,22,.2),520,62,'الْأَزْهَرُ وَبُرْجُ الْقَاهِرَةِ']];
 /* city types: 0 Nile, 1 Mediterranean coast, 2 Red Sea coast, 3 desert */
 const CTC=['#2563eb','#0d9488','#e11d48','#d97706'];
 const CTN=['عَلَى ضِفَافِ النِّيلِ','عَلَى الْبَحْرِ الْمُتَوَسِّطِ','عَلَى الْبَحْرِ الْأَحْمَرِ','صَحْرَاوِيَّةٌ'];
@@ -147,7 +186,7 @@ Object.assign(ART,{
  /* atlas blank maps for lesson 6 */
  atGov:()=>egyMap({seas:false,extra:exDefs+exMark('١',132,125)+exMark('٢',381,448)+exMark('٣',437,175)+exMark('٤',215,40,255,66)+exMark('٥',423,352)+exMark('٦',317,248)}),
  atCity:()=>egyMap({seas:false,extra:exDefs+[ACITY.alex,ACITY.aswan,ACITY.hurg,ACITY.kharga,ACITY.psaid,ACITY.siwa].map(p=>cDot(...p)).join('')+exMark('١',215,40,ACITY.alex[0]-4,ACITY.alex[1]-3)+exMark('٢',330,470,ACITY.aswan[0]-5,ACITY.aswan[1]+2)+exMark('٣',505,250,ACITY.hurg[0]+5,ACITY.hurg[1])+exMark('٤',230,300,ACITY.kharga[0]-5,ACITY.kharga[1]-2)+exMark('٥',420,30,ACITY.psaid[0]+4,ACITY.psaid[1]-3)+exMark('٦',60,180,ACITY.siwa[0]-5,ACITY.siwa[1])}),
- atRelief:()=>reliefSvg({legend:false,extra:exDefs+exMark('١',505,95,aXY(33.97,28.56)[0]+5,aXY(33.97,28.56)[1]-4)+exMark('٢',120,440,aXY(25.8,23.4)[0]-6,aXY(25.8,23.4)[1])+exMark('٣',250,180,aXY(30.7,29.35)[0]-5,aXY(30.7,29.35)[1]+3)+exMark('٤',560,450,aXY(36.35,22.2)[0]+2,aXY(36.35,22.2)[1]-6)+exMark('٥',470,250,aXY(33.3,27.0)[0]+6,aXY(33.3,27.0)[1])}),
+ atRelief:()=>atlasRelief({legend:false,extra:exDefs+exMark('١',505,95,aXY(33.97,28.56)[0]+5,aXY(33.97,28.56)[1]-4)+exMark('٢',120,440,aXY(25.8,23.4)[0]-6,aXY(25.8,23.4)[1])+exMark('٣',250,180,aXY(30.7,29.35)[0]-5,aXY(30.7,29.35)[1]+3)+exMark('٤',560,450,aXY(36.35,22.2)[0]+2,aXY(36.35,22.2)[1]-6)+exMark('٥',490,300,aXY(33.6,26.9)[0]+6,aXY(33.6,26.9)[1]+4)}),
  atLand:()=>egyMap({seas:false,extra:exDefs+exMark('١',470,300,aXY(32.66,25.72)[0]+5,aXY(32.66,25.72)[1])+exMark('٢',215,40,aXY(29.9,31.19)[0]-4,aXY(29.9,31.19)[1]-3)+exMark('٣',520,200,aXY(33.97,28.56)[0]+5,aXY(33.97,28.56)[1]+2)+exMark('٤',230,140,aXY(31.22,29.87)[0]-5,aXY(31.22,29.87)[1]+2)}),
  atNb:()=>egyMap({seas:false,fill:k=>k==='AST'?'#a855f7':'#f4e7c8',extra:exDefs+exMark('١',270,203)+exMark('٢',346,284)+exMark('٣',423,352)+exMark('٤',204,371)})});
 
